@@ -37888,14 +37888,14 @@ define('app/featuresMenu/breadcrumbMenu',["require", "exports", "./featuresMenu"
                 return;
             const steps = underMenuTrail ? this.partsBelowTrail(bar, parts) : parts;
             steps.forEach((step, i) => {
-                // A level the menu trail already named is not repeated.
-                if (step.toLowerCase() === bar.children().last().text().trim().toLowerCase())
-                    return;
-                // The page itself closes the trail, so it names the page rather than linking anywhere.
+                // A page can share its parent's name. Keep the parent link and mark the page separately.
                 if (i === steps.length - 1) {
                     bar.append(`<li class="breadcrumb-item active" aria-current="page">${this.escape(step)}</li>`);
                     return;
                 }
+                // Only skip repeated intermediate levels.
+                if (step.toLowerCase() === bar.children().last().text().trim().toLowerCase())
+                    return;
                 // A level the page itself gave an address for links there. A record's own page - a
                 // repository, a customer - is one the menu cannot name, since its address holds an id.
                 const declared = stepLinks[step.toLowerCase()];
@@ -37916,7 +37916,8 @@ define('app/featuresMenu/breadcrumbMenu',["require", "exports", "./featuresMenu"
         // the deepest menu item's name; a title that does not mention it contributes the page alone.
         partsBelowTrail(bar, parts) {
             const deepest = bar.children().last().text().trim().toLowerCase();
-            const at = parts.map(p => p.toLowerCase()).lastIndexOf(deepest);
+            // Only ancestors can overlap the menu. The last part belongs to the current page.
+            const at = parts.slice(0, -1).map(p => p.toLowerCase()).lastIndexOf(deepest);
             if (at === -1)
                 return parts.slice(parts.length - 1);
             return parts.slice(at + 1);
